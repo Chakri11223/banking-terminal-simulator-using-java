@@ -94,9 +94,9 @@ The system comes with pre-configured sample accounts for testing:
 
 | Account Number | PIN | Account Holder | Initial Balance |
 |----------------|-----|----------------|-----------------|
-| 1234567890     | 1234| John Doe       | $5,000.00       |
-| 0987654321     | 5678| Jane Smith     | $3,000.00       |
-| 1122334455     | 9999| Bob Johnson    | $7,500.00       |
+| 1234567890     | 1234| Chakri         | $5,000.00       |
+| 0987654321     | 5678| Harsha         | $3,000.00       |
+| 1122334455     | 9999| Manohar        | $7,500.00       |
 
 ## Usage Guide
 
