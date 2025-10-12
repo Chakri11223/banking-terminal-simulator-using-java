@@ -15,93 +15,107 @@ public class ATMInterface {
         this.scanner = new Scanner(System.in);
     }
 
+    public static void main(String[] args) {
+        ATMInterface atmInterface = new ATMInterface();
+        atmInterface.start();
+    }
+
     public void start() {
-        System.out.println("=== WELCOME TO ATM MANAGEMENT SYSTEM ===");
-        System.out.println("========================================");
-        
-        while (true) {
-            if (!atmService.isAuthenticated()) {
-                showLoginMenu();
-            } else {
-                showMainMenu();
-            }
+        System.out.println("╔══════════════════════════════════════════════════════════════╗");
+        System.out.println("║                    WELCOME TO BANKING SYSTEM                ║");
+        System.out.println("╚══════════════════════════════════════════════════════════════╝");
+        System.out.println();
+        if (!atmService.isAuthenticated()) {
+            showLoginMenu();
+        } else {
+            showMainMenu();
         }
     }
 
     private void showLoginMenu() {
-        System.out.println("\n=== LOGIN ===");
-        System.out.print("Enter Account Number: ");
-        String accountNumber = scanner.nextLine();
-        
-        System.out.print("Enter PIN: ");
-        String pin = scanner.nextLine();
+        try {
+            System.out.println("Login");
+            System.out.print("Enter Account Number: ");
+            String accountNumber = scanner.nextLine();
+            
+            System.out.print("Enter PIN: ");
+            String pin = scanner.nextLine();
+            System.out.println();
 
-        if (atmService.authenticate(accountNumber, pin)) {
-            System.out.println("\n✅ Login successful!");
-            System.out.println("Welcome, " + atmService.getCurrentAccount().getAccountHolderName() + "!");
-        } else {
-            System.out.println("\n❌ Invalid account number or PIN. Please try again.");
+            if (atmService.authenticate(accountNumber, pin)) {
+                System.out.println("✅ Login successful!");
+                System.out.println("Welcome, " + atmService.getCurrentAccount().getAccountHolderName() + "!");
+                System.out.println();
+                showMainMenu();
+            } else {
+                System.out.println("❌ Invalid account number or PIN. Please try again.");
+                System.out.println();
+                showLoginMenu(); // Try login again
+            }
+        } catch (Exception e) {
+            // This will be handled by the main start() method
+            throw e;
         }
     }
 
+
     private void showMainMenu() {
-        System.out.println("\n=== MAIN MENU ===");
-        System.out.println("1. Check Balance");
-        System.out.println("2. Withdraw Cash");
-        System.out.println("3. Deposit Cash");
-        System.out.println("4. Transfer Money");
-        System.out.println("5. Transaction History");
-        System.out.println("6. Change PIN");
-        System.out.println("7. Admin Panel");
-        System.out.println("8. Logout");
-        System.out.println("9. Exit");
-        System.out.print("Enter your choice (1-9): ");
+        while (atmService.isAuthenticated()) {
+            System.out.println("1. Check Balance");
+            System.out.println("2. Withdraw Cash");
+            System.out.println("3. Deposit Cash");
+            System.out.println("4. Transfer Money");
+            System.out.println("5. Transaction History");
+            System.out.println("6. Change PIN");
+            System.out.println("7. Admin Panel");
+            System.out.println("8. Logout");
+            System.out.println("9. Exit");
+            System.out.print("Enter your choice (1-9): ");
 
-        String choice = scanner.nextLine();
+            String choice = scanner.nextLine();
 
-        switch (choice) {
-            case "1":
-                checkBalance();
-                break;
-            case "2":
-                withdrawCash();
-                break;
-            case "3":
-                depositCash();
-                break;
-            case "4":
-                transferMoney();
-                break;
-            case "5":
-                showTransactionHistory();
-                break;
-            case "6":
-                changePin();
-                break;
-            case "7":
-                showAdminPanel();
-                break;
-            case "8":
-                logout();
-                break;
-            case "9":
-                exit();
-                break;
-            default:
-                System.out.println("❌ Invalid choice. Please try again.");
+            switch (choice) {
+                case "1":
+                    checkBalance();
+                    break;
+                case "2":
+                    withdrawCash();
+                    break;
+                case "3":
+                    depositCash();
+                    break;
+                case "4":
+                    transferMoney();
+                    break;
+                case "5":
+                    showTransactionHistory();
+                    break;
+                case "6":
+                    changePin();
+                    break;
+                case "7":
+                    showAdminPanel();
+                    break;
+                case "8":
+                    logout();
+                    return; // Exit the loop
+                case "9":
+                    exit();
+                    return; // Exit the loop
+                default:
+                    System.out.println("❌ Invalid choice. Please try again.");
+            }
         }
     }
 
     private void checkBalance() {
         double balance = atmService.getBalance();
-        System.out.println("\n=== BALANCE INQUIRY ===");
         System.out.printf("Current Balance: $%.2f%n", balance);
         System.out.println("Account: " + atmService.getCurrentAccount().getAccountNumber());
         System.out.println("Holder: " + atmService.getCurrentAccount().getAccountHolderName());
     }
 
     private void withdrawCash() {
-        System.out.println("\n=== WITHDRAW CASH ===");
         System.out.println("Available amounts: $20, $50, $100, $200, $500, Custom");
         System.out.print("Enter amount to withdraw: $");
         
@@ -126,7 +140,6 @@ public class ATMInterface {
     }
 
     private void depositCash() {
-        System.out.println("\n=== DEPOSIT CASH ===");
         System.out.print("Enter amount to deposit: $");
         
         try {
@@ -150,7 +163,6 @@ public class ATMInterface {
     }
 
     private void transferMoney() {
-        System.out.println("\n=== TRANSFER MONEY ===");
         System.out.print("Enter recipient account number: ");
         String targetAccount = scanner.nextLine();
         
@@ -188,7 +200,6 @@ public class ATMInterface {
     }
 
     private void showTransactionHistory() {
-        System.out.println("\n=== TRANSACTION HISTORY ===");
         List<Transaction> transactions = atmService.getTransactionHistory();
         
         if (transactions.isEmpty()) {
@@ -203,7 +214,6 @@ public class ATMInterface {
     }
 
     private void changePin() {
-        System.out.println("\n=== CHANGE PIN ===");
         System.out.print("Enter new 4-digit PIN: ");
         String newPin = scanner.nextLine();
         
@@ -220,7 +230,6 @@ public class ATMInterface {
     }
 
     private void showAdminPanel() {
-        System.out.println("\n=== ADMIN PANEL ACCESS ===");
         System.out.print("Enter Admin Password: ");
         String adminPassword = scanner.nextLine();
         
@@ -237,6 +246,7 @@ public class ATMInterface {
     private void logout() {
         atmService.logout();
         System.out.println("✅ Logged out successfully!");
+        showLoginMenu(); // Return to login
     }
 
     private void exit() {

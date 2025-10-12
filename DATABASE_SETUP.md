@@ -137,7 +137,7 @@ private boolean useDatabase = false; // Change to true
 
 2. **Run the application:**
    ```bash
-   java -cp target/classes com.atm.ATMApplication
+   java -cp target/classes com.atm.ATMMain
    ```
 
 3. **Access admin panel:**

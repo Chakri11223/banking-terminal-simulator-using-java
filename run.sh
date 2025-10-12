@@ -25,7 +25,7 @@ echo "Building and running the application..."
 echo ""
 
 # Clean, compile and run
-mvn clean compile exec:java -Dexec.mainClass="com.atm.ATMApplication"
+mvn clean compile exec:java -Dexec.mainClass="com.atm.ui.ATMInterface"
 
 echo ""
 echo "Application finished."

@@ -13,34 +13,29 @@ public class AccountDAO {
     }
     
     public void createTables() {
-        String createAccountsTable = """
-            CREATE TABLE IF NOT EXISTS accounts (
-                account_number VARCHAR(20) PRIMARY KEY,
-                pin VARCHAR(10) NOT NULL,
-                balance DECIMAL(10,2) DEFAULT 0.00,
-                account_holder_name VARCHAR(100) NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )
-            """;
+        String createAccountsTable = "CREATE TABLE IF NOT EXISTS accounts (" +
+            "account_number VARCHAR(20) PRIMARY KEY, " +
+            "pin VARCHAR(10) NOT NULL, " +
+            "balance DECIMAL(10,2) DEFAULT 0.00, " +
+            "account_holder_name VARCHAR(100) NOT NULL, " +
+            "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP" +
+            ")";
             
-        String createTransactionsTable = """
-            CREATE TABLE IF NOT EXISTS transactions (
-                transaction_id VARCHAR(50) PRIMARY KEY,
-                account_number VARCHAR(20) NOT NULL,
-                transaction_type VARCHAR(20) NOT NULL,
-                amount DECIMAL(10,2) NOT NULL,
-                description TEXT,
-                timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (account_number) REFERENCES accounts(account_number)
-            )
-            """;
+        String createTransactionsTable = "CREATE TABLE IF NOT EXISTS transactions (" +
+            "transaction_id VARCHAR(50) PRIMARY KEY, " +
+            "account_number VARCHAR(20) NOT NULL, " +
+            "transaction_type VARCHAR(20) NOT NULL, " +
+            "amount DECIMAL(10,2) NOT NULL, " +
+            "description TEXT, " +
+            "timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
+            "FOREIGN KEY (account_number) REFERENCES accounts(account_number)" +
+            ")";
             
         try (Connection conn = dbConnection.getConnection();
              Statement stmt = conn.createStatement()) {
             
             stmt.execute(createAccountsTable);
             stmt.execute(createTransactionsTable);
-            System.out.println("Database tables created successfully!");
             
         } catch (SQLException e) {
             System.err.println("Error creating tables: " + e.getMessage());

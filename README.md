@@ -39,7 +39,7 @@ ATM/
 │                   │   └── ATMService.java
 │                   ├── ui/
 │                   │   └── ATMInterface.java
-│                   └── ATMApplication.java
+│                   └── ATMMain.java
 ├── pom.xml
 └── README.md
 ```
@@ -61,7 +61,7 @@ ATM/
 
 3. **Compile and run using Maven**
    ```bash
-   mvn clean compile exec:java -Dexec.mainClass="com.atm.ATMApplication"
+   mvn clean compile exec:java -Dexec.mainClass="com.atm.ATMMain"
    ```
 
 ### Option 2: Build and Run JAR
@@ -85,7 +85,7 @@ ATM/
 
 2. **Run the application**
    ```bash
-   java -cp target/classes com.atm.ATMApplication
+   java -cp target/classes com.atm.ATMMain
    ```
 
 ## Sample Account Credentials

@@ -5,56 +5,30 @@ import com.atm.model.Account;
 import com.atm.model.Transaction;
 import com.atm.database.AccountDAO;
 import com.atm.database.TransactionDAO;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 public class ATMService {
-    private Map<String, Account> accounts;
     private Account currentAccount;
     private AccountDAO accountDAO;
     private TransactionDAO transactionDAO;
-    private boolean useDatabase;
 
     public ATMService() {
-        this.accounts = new HashMap<>();
         this.accountDAO = new AccountDAO();
         this.transactionDAO = new TransactionDAO();
-        this.useDatabase = false; // Set to true to use database
-        
-        if (useDatabase) {
-            initializeDatabase();
-        } else {
-            initializeSampleAccounts();
-        }
+        initializeDatabase();
     }
     
     private void initializeDatabase() {
         try {
             accountDAO.createTables();
-            // Load existing accounts from database
-            List<Account> dbAccounts = accountDAO.getAllAccounts();
-            for (Account account : dbAccounts) {
-                accounts.put(account.getAccountNumber(), account);
-            }
-            System.out.println("Database initialized successfully!");
         } catch (Exception e) {
             System.err.println("Database initialization failed: " + e.getMessage());
-            System.out.println("Falling back to in-memory storage...");
-            initializeSampleAccounts();
+            System.exit(1); // Exit if database fails
         }
     }
 
-    private void initializeSampleAccounts() {
-        // Initialize with sample accounts
-        accounts.put("1234567890", new Account("1234567890", "1234", 5000.0, "Chakri"));
-        accounts.put("0987654321", new Account("0987654321", "5678", 3000.0, "Harsha"));
-        accounts.put("1122334455", new Account("1122334455", "9999", 7500.0, "Manohar"));
-    }
-
     public boolean authenticate(String accountNumber, String pin) {
-        Account account = accounts.get(accountNumber);
+        Account account = accountDAO.getAccount(accountNumber);
         if (account != null && account.validatePin(pin)) {
             currentAccount = account;
             return true;
@@ -76,13 +50,19 @@ public class ATMService {
 
     public double getBalance() {
         if (currentAccount != null) {
+            // Get fresh balance from database
+            Account freshAccount = accountDAO.getAccount(currentAccount.getAccountNumber());
+            if (freshAccount != null) {
+                currentAccount = freshAccount;
+            }
+            
             Transaction transaction = new Transaction(
                 currentAccount.getAccountNumber(),
                 Transaction.TransactionType.BALANCE_INQUIRY,
                 0.0,
                 "Balance inquiry"
             );
-            currentAccount.addTransaction(transaction);
+            transactionDAO.addTransaction(transaction);
             return currentAccount.getBalance();
         }
         return 0.0;
@@ -90,13 +70,16 @@ public class ATMService {
 
     public boolean withdraw(double amount) {
         if (currentAccount != null && currentAccount.withdraw(amount)) {
+            // Update balance in database
+            accountDAO.updateBalance(currentAccount.getAccountNumber(), currentAccount.getBalance());
+            
             Transaction transaction = new Transaction(
                 currentAccount.getAccountNumber(),
                 Transaction.TransactionType.WITHDRAWAL,
                 amount,
                 "Cash withdrawal"
             );
-            currentAccount.addTransaction(transaction);
+            transactionDAO.addTransaction(transaction);
             return true;
         }
         return false;
@@ -104,23 +87,30 @@ public class ATMService {
 
     public boolean deposit(double amount) {
         if (currentAccount != null && currentAccount.deposit(amount)) {
+            // Update balance in database
+            accountDAO.updateBalance(currentAccount.getAccountNumber(), currentAccount.getBalance());
+            
             Transaction transaction = new Transaction(
                 currentAccount.getAccountNumber(),
                 Transaction.TransactionType.DEPOSIT,
                 amount,
                 "Cash deposit"
             );
-            currentAccount.addTransaction(transaction);
+            transactionDAO.addTransaction(transaction);
             return true;
         }
         return false;
     }
 
     public boolean transfer(String targetAccountNumber, double amount) {
-        if (currentAccount != null && accounts.containsKey(targetAccountNumber)) {
-            Account targetAccount = accounts.get(targetAccountNumber);
+        if (currentAccount != null && accountDAO.accountExists(targetAccountNumber)) {
+            Account targetAccount = accountDAO.getAccount(targetAccountNumber);
             
             if (currentAccount.withdraw(amount) && targetAccount.deposit(amount)) {
+                // Update both accounts in database
+                accountDAO.updateBalance(currentAccount.getAccountNumber(), currentAccount.getBalance());
+                accountDAO.updateBalance(targetAccountNumber, targetAccount.getBalance());
+                
                 // Create transaction records for both accounts
                 Transaction withdrawalTransaction = new Transaction(
                     currentAccount.getAccountNumber(),
@@ -128,7 +118,7 @@ public class ATMService {
                     amount,
                     "Transfer to " + targetAccountNumber
                 );
-                currentAccount.addTransaction(withdrawalTransaction);
+                transactionDAO.addTransaction(withdrawalTransaction);
 
                 Transaction depositTransaction = new Transaction(
                     targetAccountNumber,
@@ -136,7 +126,7 @@ public class ATMService {
                     amount,
                     "Transfer from " + currentAccount.getAccountNumber()
                 );
-                targetAccount.addTransaction(depositTransaction);
+                transactionDAO.addTransaction(depositTransaction);
                 
                 return true;
             }
@@ -146,7 +136,7 @@ public class ATMService {
 
     public List<Transaction> getTransactionHistory() {
         if (currentAccount != null) {
-            return currentAccount.getTransactions();
+            return transactionDAO.getTransactionsByAccount(currentAccount.getAccountNumber());
         }
         return null;
     }
@@ -154,118 +144,52 @@ public class ATMService {
     public boolean changePin(String newPin) {
         if (currentAccount != null && newPin != null && newPin.length() == 4) {
             currentAccount.setPin(newPin);
+            accountDAO.updatePin(currentAccount.getAccountNumber(), newPin);
             return true;
         }
         return false;
     }
 
     public boolean accountExists(String accountNumber) {
-        return accounts.containsKey(accountNumber);
+        return accountDAO.accountExists(accountNumber);
     }
 
     public String getAccountHolderName(String accountNumber) {
-        Account account = accounts.get(accountNumber);
+        Account account = accountDAO.getAccount(accountNumber);
         return account != null ? account.getAccountHolderName() : null;
     }
     
-    // Database operations
+    // Database operations for admin interface
     public boolean addAccountToDatabase(Account account) {
-        if (useDatabase) {
-            boolean success = accountDAO.addAccount(account);
-            if (success) {
-                accounts.put(account.getAccountNumber(), account);
-            }
-            return success;
-        }
-        return false;
+        return accountDAO.addAccount(account);
     }
     
-    public boolean saveTransactionToDatabase(Transaction transaction) {
-        if (useDatabase) {
-            return transactionDAO.addTransaction(transaction);
-        }
-        return false;
-    }
-    
-    public List<Transaction> getTransactionsFromDatabase(String accountNumber) {
-        if (useDatabase) {
-            return transactionDAO.getTransactionsByAccount(accountNumber);
-        }
-        return null;
-    }
-    
-    public boolean updateAccountBalanceInDatabase(String accountNumber, double newBalance) {
-        if (useDatabase) {
-            return accountDAO.updateBalance(accountNumber, newBalance);
-        }
-        return false;
-    }
-    
-    public boolean updateAccountPinInDatabase(String accountNumber, String newPin) {
-        if (useDatabase) {
-            return accountDAO.updatePin(accountNumber, newPin);
-        }
-        return false;
-    }
-    
-    public void enableDatabaseMode() {
-        this.useDatabase = true;
-        initializeDatabase();
-    }
-    
-    public void disableDatabaseMode() {
-        this.useDatabase = false;
-        accounts.clear();
-        initializeSampleAccounts();
-    }
-    
-    public boolean isDatabaseMode() {
-        return useDatabase;
-    }
-    
-    // Additional database methods for admin interface
     public List<Account> getAllAccountsFromDatabase() {
-        if (useDatabase) {
-            return accountDAO.getAllAccounts();
-        }
-        return null;
+        return accountDAO.getAllAccounts();
     }
     
     public Account getAccountFromDatabase(String accountNumber) {
-        if (useDatabase) {
-            return accountDAO.getAccount(accountNumber);
-        }
-        return null;
+        return accountDAO.getAccount(accountNumber);
     }
     
     public boolean deleteAccountFromDatabase(String accountNumber) {
-        if (useDatabase) {
-            // Note: This method would need to be implemented in AccountDAO
-            // For now, we'll just remove from memory
-            accounts.remove(accountNumber);
-            return true;
-        }
-        return false;
+        // Note: This method would need to be implemented in AccountDAO
+        return false; // Not implemented yet
     }
     
     public List<Transaction> getAllTransactionsFromDatabase() {
-        if (useDatabase) {
-            return transactionDAO.getAllTransactions();
-        }
-        return null;
+        return transactionDAO.getAllTransactions();
     }
     
     public int getTotalAccountsFromDatabase() {
-        if (useDatabase) {
-            return transactionDAO.getTotalAccounts();
-        }
-        return 0;
+        return transactionDAO.getTotalAccounts();
     }
     
     public double getTotalBalanceFromDatabase() {
-        if (useDatabase) {
-            return transactionDAO.getTotalBalance();
-        }
-        return 0.0;
+        return transactionDAO.getTotalBalance();
+    }
+    
+    public boolean updateAccountBalanceInDatabase(String accountNumber, double newBalance) {
+        return accountDAO.updateBalance(accountNumber, newBalance);
     }
 }

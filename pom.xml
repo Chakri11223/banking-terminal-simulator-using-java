@@ -46,7 +46,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>com.atm.ATMApplication</mainClass>
+                            <mainClass>com.atm.ui.ATMInterface</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
@@ -65,7 +65,7 @@
                         <configuration>
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.atm.ATMApplication</mainClass>
+                                    <mainClass>com.atm.ui.ATMInterface</mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>

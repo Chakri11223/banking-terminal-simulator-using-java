@@ -27,9 +27,9 @@ CREATE TABLE IF NOT EXISTS transactions (
 
 -- Insert sample accounts
 INSERT INTO accounts (account_number, pin, balance, account_holder_name) VALUES
-('1234567890', '1234', 5000.00, 'John Doe'),
-('0987654321', '5678', 3000.00, 'Jane Smith'),
-('1122334455', '9999', 7500.00, 'Bob Johnson');
+('1234567890', '1234', 5000.00, 'Chakri'),
+('0987654321', '5678', 3000.00, 'Harsha'),
+('1122334455', '9999', 7500.00, 'Manohar');
 
 -- Create indexes for better performance
 CREATE INDEX idx_account_number ON accounts(account_number);

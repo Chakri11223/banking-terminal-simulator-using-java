@@ -1,6 +1,7 @@
 package com.atm.ui;
 
 import com.atm.model.Account;
+import com.atm.model.Transaction;
 import com.atm.service.ATMService;
 import java.util.List;
 import java.util.Scanner;
@@ -98,15 +99,10 @@ public class AdminInterface {
             
             Account newAccount = new Account(accountNumber, pin, balance, holderName);
             
-            if (atmService.isDatabaseMode()) {
-                if (atmService.addAccountToDatabase(newAccount)) {
-                    System.out.println("✅ Account added successfully to database!");
-                } else {
-                    System.out.println("❌ Failed to add account to database!");
-                }
+            if (atmService.addAccountToDatabase(newAccount)) {
+                System.out.println("✅ Account added successfully to database!");
             } else {
-                // Add to in-memory storage
-                System.out.println("✅ Account added successfully to memory!");
+                System.out.println("❌ Failed to add account to database!");
             }
             
         } catch (NumberFormatException e) {
@@ -117,22 +113,18 @@ public class AdminInterface {
     private void viewAllAccounts() {
         System.out.println("\n=== ALL ACCOUNTS ===");
         
-        if (atmService.isDatabaseMode()) {
-            List<Account> accounts = atmService.getAllAccountsFromDatabase();
-            if (accounts != null && !accounts.isEmpty()) {
-                System.out.println("Account Number | Holder Name | Balance");
-                System.out.println("----------------------------------------");
-                for (Account account : accounts) {
-                    System.out.printf("%s | %s | $%.2f%n", 
-                        account.getAccountNumber(), 
-                        account.getAccountHolderName(), 
-                        account.getBalance());
-                }
-            } else {
-                System.out.println("No accounts found in database.");
+        List<Account> accounts = atmService.getAllAccountsFromDatabase();
+        if (accounts != null && !accounts.isEmpty()) {
+            System.out.println("Account Number | Holder Name | Balance");
+            System.out.println("----------------------------------------");
+            for (Account account : accounts) {
+                System.out.printf("%s | %s | $%.2f%n", 
+                    account.getAccountNumber(), 
+                    account.getAccountHolderName(), 
+                    account.getBalance());
             }
         } else {
-            System.out.println("Database mode is disabled. Use in-memory accounts.");
+            System.out.println("No accounts found in database.");
         }
     }
 
@@ -166,14 +158,10 @@ public class AdminInterface {
         try {
             double newBalance = Double.parseDouble(scanner.nextLine());
             
-            if (atmService.isDatabaseMode()) {
-                if (atmService.updateAccountBalanceInDatabase(accountNumber, newBalance)) {
-                    System.out.println("✅ Balance updated successfully!");
-                } else {
-                    System.out.println("❌ Failed to update balance!");
-                }
+            if (atmService.updateAccountBalanceInDatabase(accountNumber, newBalance)) {
+                System.out.println("✅ Balance updated successfully!");
             } else {
-                System.out.println("❌ Database mode is disabled!");
+                System.out.println("❌ Failed to update balance!");
             }
             
         } catch (NumberFormatException e) {
@@ -195,14 +183,10 @@ public class AdminInterface {
         String confirmation = scanner.nextLine().toLowerCase();
         
         if (confirmation.equals("yes")) {
-            if (atmService.isDatabaseMode()) {
-                if (atmService.deleteAccountFromDatabase(accountNumber)) {
-                    System.out.println("✅ Account deleted successfully!");
-                } else {
-                    System.out.println("❌ Failed to delete account!");
-                }
+            if (atmService.deleteAccountFromDatabase(accountNumber)) {
+                System.out.println("✅ Account deleted successfully!");
             } else {
-                System.out.println("❌ Database mode is disabled!");
+                System.out.println("❌ Failed to delete account!");
             }
         } else {
             System.out.println("Account deletion cancelled.");
@@ -212,54 +196,32 @@ public class AdminInterface {
     private void viewAllTransactions() {
         System.out.println("\n=== ALL TRANSACTIONS ===");
         
-        if (atmService.isDatabaseMode()) {
-            List<Transaction> transactions = atmService.getAllTransactionsFromDatabase();
-            if (transactions != null && !transactions.isEmpty()) {
-                System.out.println("Transaction ID | Date/Time | Type | Amount | Account | Description");
-                System.out.println("----------------------------------------------------------------");
-                for (Transaction transaction : transactions) {
-                    System.out.println(transaction.toString());
-                }
-            } else {
-                System.out.println("No transactions found in database.");
+        List<Transaction> transactions = atmService.getAllTransactionsFromDatabase();
+        if (transactions != null && !transactions.isEmpty()) {
+            System.out.println("Transaction ID | Date/Time | Type | Amount | Account | Description");
+            System.out.println("----------------------------------------------------------------");
+            for (Transaction transaction : transactions) {
+                System.out.println(transaction.toString());
             }
         } else {
-            System.out.println("Database mode is disabled. No transactions available.");
+            System.out.println("No transactions found in database.");
         }
     }
 
     private void showDatabaseStatistics() {
         System.out.println("\n=== DATABASE STATISTICS ===");
         
-        if (atmService.isDatabaseMode()) {
-            int totalAccounts = atmService.getTotalAccountsFromDatabase();
-            double totalBalance = atmService.getTotalBalanceFromDatabase();
-            
-            System.out.println("Total Accounts: " + totalAccounts);
-            System.out.printf("Total Balance: $%.2f%n", totalBalance);
-        } else {
-            System.out.println("Database mode is disabled.");
-            System.out.println("Using in-memory storage.");
-        }
+        int totalAccounts = atmService.getTotalAccountsFromDatabase();
+        double totalBalance = atmService.getTotalBalanceFromDatabase();
+        
+        System.out.println("Total Accounts: " + totalAccounts);
+        System.out.printf("Total Balance: $%.2f%n", totalBalance);
     }
 
     private void toggleDatabaseMode() {
-        System.out.println("\n=== TOGGLE DATABASE MODE ===");
-        
-        if (atmService.isDatabaseMode()) {
-            System.out.print("Switch to in-memory mode? (yes/no): ");
-            String choice = scanner.nextLine().toLowerCase();
-            if (choice.equals("yes")) {
-                atmService.disableDatabaseMode();
-                System.out.println("✅ Switched to in-memory mode!");
-            }
-        } else {
-            System.out.print("Switch to database mode? (yes/no): ");
-            String choice = scanner.nextLine().toLowerCase();
-            if (choice.equals("yes")) {
-                atmService.enableDatabaseMode();
-                System.out.println("✅ Switched to database mode!");
-            }
-        }
+        System.out.println("\n=== DATABASE MODE ===");
+        System.out.println("✅ System is running in MySQL database mode.");
+        System.out.println("All data is permanently stored in the database.");
+        System.out.println("No in-memory storage is used.");
     }
 }
